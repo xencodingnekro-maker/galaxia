@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Para mi niña preciosa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#07040f;color:#fff;overflow:hidden;font:16px/1.5 'Zen Maru Gothic',system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+main{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;text-align:center;padding:24px}
+.box{pointer-events:auto;max-width:min(90vw,760px)}
+h1{margin:0;font:400 clamp(44px,9vw,96px)/1.05 'Great Vibes',cursive;color:#ffe3f1;text-shadow:0 0 18px #ff7ac8,0 0 42px #b34dff;animation:glow 4s ease-in-out infinite}
+p{margin:14px auto 0;font-size:clamp(16px,2.4vw,20px);color:#f2d9ff;min-height:1.6em;outline:none;border-bottom:1px dashed rgba(255,190,240,.35);padding:4px 8px;max-width:600px}
+p:empty::before{content:attr(data-ph);color:rgba(242,217,255,.45)}
+p:focus{border-bottom-color:#ff9bd6}
+small{display:block;margin-top:18px;font-size:13px;color:rgba(242,217,255,.55)}
+@keyframes glow{50%{text-shadow:0 0 26px #ff9bd6,0 0 60px #c86bff}}
+@media (prefers-reduced-motion:reduce){h1{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<main><div class="box">
+<h1 id="t" contenteditable="true" spellcheck="false">Para mi niña preciosa</h1>
+<p id="m" contenteditable="true" spellcheck="false" data-ph="Toca aquí y escribe tu mensaje"></p>
+<small>Toca la galaxia para soltar mariposas</small>
+</div></main>
+<script>
+{
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W,H,D,cx,cy,R;
+const stars=[],gal=[],petals=[],flies=[],sparks=[];
+const pal=['#ff9bd6','#ffc2e8','#c78bff','#a46bff','#ffffff','#ff7ac8','#e9b8ff'];
+function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;x.setTransform(D,0,0,D,0,0);cx=W/2;cy=H/2;R=Math.min(W,H)*.46}
+size();addEventListener('resize',size);
+for(let i=0;i<260;i++)stars.push({x:Math.random(),y:Math.random(),r:Math.random()*1.3+.2,p:Math.random()*6.28,s:Math.random()*.02+.005});
+// spiral galaxy: 3 arms
+const N=innerWidth<600?1400:2600;
+for(let i=0;i<N;i++){const arm=i%3,d=Math.pow(Math.random(),.6),ang=arm*2.094+d*5.2+(Math.random()-.5)*(.9-d*.5);
+gal.push({d,ang,j:(Math.random()-.5)*.12,r:Math.random()*1.5+.3,c:d<.18?'#fff0fa':pal[(Math.random()*pal.length)|0],a:Math.random()*.6+.4,tw:Math.random()*6.28})}
+function petal(top){return{x:Math.random()*W,y:top?-20:Math.random()*H,s:Math.random()*6+5,vy:Math.random()*.6+.4,sw:Math.random()*6.28,rot:Math.random()*6.28,c:Math.random()<.6?'#b98cff':'#ffb3df'}}
+for(let i=0;i<(W<600?18:34);i++)petals.push(petal(false));
+function fly(px,py){return{x:px,y:py,vx:(Math.random()-.5)*1.6,vy:-Math.random()*1.2-.4,t:Math.random()*6.28,s:Math.random()*6+9,c:Math.random()<.5?['#ff8fd0','#c77dff']:['#b18cff','#ffd1ec'],life:1}}
+for(let i=0;i<6;i++)flies.push(fly(Math.random()*W,H*(.4+Math.random()*.6)));
+function drawFly(f){const w=Math.abs(Math.sin(f.t*3))*.85+.15;x.save();x.translate(f.x,f.y);x.rotate(Math.atan2(f.vy,f.vx)+1.57);x.globalAlpha=f.life;
+for(const sd of[-1,1]){x.save();x.scale(sd*w,1);const g=x.createLinearGradient(0,-f.s,f.s,f.s);g.addColorStop(0,f.c[0]);g.addColorStop(1,f.c[1]);x.fillStyle=g;x.shadowColor=f.c[0];x.shadowBlur=12;
+x.beginPath();x.moveTo(0,0);x.bezierCurveTo(f.s*1.1,-f.s*1.3,f.s*1.4,-f.s*.1,0,0);x.bezierCurveTo(f.s*.9,f.s*.2,f.s*.7,f.s*1.1,0,0);x.fill();x.restore()}
+x.fillStyle='#2a1238';x.fillRect(-.8,-f.s*.5,1.6,f.s*.9);x.restore()}
+function heart(px,py){const n=38;for(let i=0;i<n;i++){const t=i/n*6.283,hx=16*Math.sin(t)**3,hy=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));sparks.push({x:px,y:py,tx:px+hx*3,ty:py+hy*3,life:1,c:pal[i%pal.length]})}}
+cv.addEventListener('pointerdown',e=>{for(let i=0;i<3;i++)flies.push(fly(e.clientX,e.clientY));heart(e.clientX,e.clientY);if(flies.length>40)flies.splice(0,flies.length-40)});
+let rot=0,last=performance.now();
+function frame(now){const dt=Math.min(50,now-last)/16.7;last=now;if(!reduce)rot+=.0016*dt;
+const bg=x.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*.75);bg.addColorStop(0,'#2a0f3d');bg.addColorStop(.45,'#140824');bg.addColorStop(1,'#05030b');x.fillStyle=bg;x.fillRect(0,0,W,H);
+for(const s of stars){s.p+=s.s*dt;x.globalAlpha=.35+.65*Math.abs(Math.sin(s.p));x.fillStyle='#fff';x.fillRect(s.x*W,s.y*H,s.r,s.r)}
+// galaxy core glow
+x.globalAlpha=1;const core=x.createRadialGradient(cx,cy,0,cx,cy,R*.45);core.addColorStop(0,'rgba(255,220,245,.55)');core.addColorStop(.4,'rgba(200,110,255,.18)');core.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=core;x.fillRect(0,0,W,H);
+x.globalCompositeOperation='lighter';
+for(const g of gal){const a=g.ang+rot*(1.6-g.d),rr=g.d*R+g.j*R;const px=cx+Math.cos(a)*rr,py=cy+Math.sin(a)*rr*.55;g.tw+=.03*dt;x.globalAlpha=g.a*(.6+.4*Math.sin(g.tw));x.fillStyle=g.c;x.beginPath();x.arc(px,py,g.r,0,6.283);x.fill()}
+x.globalCompositeOperation='source-over';
+for(const p of petals){p.y+=p.vy*dt;p.sw+=.02*dt;p.rot+=.01*dt;p.x+=Math.sin(p.sw)*.5*dt;if(p.y>H+20)Object.assign(p,petal(true));
+x.save();x.translate(p.x,p.y);x.rotate(p.rot);x.globalAlpha=.75;x.fillStyle=p.c;x.beginPath();x.ellipse(0,0,p.s,p.s*.45,0,0,6.283);x.fill();x.restore()}
+for(let i=flies.length-1;i>=0;i--){const f=flies[i];f.t+=.08*dt;f.vx+=(Math.random()-.5)*.08;f.vy+=(Math.random()-.5)*.08-.004;f.vx*=.99;f.vy*=.99;f.x+=f.vx*dt;f.y+=f.vy*dt;
+if(f.y<-30){f.y=H+30;f.x=Math.random()*W}if(f.x<-30)f.x=W+30;if(f.x>W+30)f.x=-30;drawFly(f)}
+for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.x+=(s.tx-s.x)*.08*dt;s.y+=(s.ty-s.y)*.08*dt;s.life-=.008*dt;if(s.life<=0){sparks.splice(i,1);continue}
+x.globalAlpha=s.life;x.fillStyle=s.c;x.shadowColor=s.c;x.shadowBlur=8;x.beginPath();x.arc(s.x,s.y,1.8,0,6.283);x.fill();x.shadowBlur=0}
+x.globalAlpha=1;requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+// keep typed text in this browser only
+const keys={t:'gal_title',m:'gal_msg'};
+for(const id in keys){const el=document.getElementById(id);try{const v=localStorage.getItem(keys[id]);if(v!==null)el.textContent=v}catch(e){}
+el.addEventListener('input',()=>{try{localStorage.setItem(keys[id],el.textContent)}catch(e){}})}
+}
+</script>
+</body>
+</html>
